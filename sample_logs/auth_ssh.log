@@ -1,0 +1,15 @@
+Aug 24 10:01:15 server sshd[1243]: Accepted publickey for admin from 192.168.1.50 port 52341 ssh2
+Aug 24 10:02:01 server sudo[1250]: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/bin/systemctl status nginx
+Aug 24 10:05:22 server sshd[1410]: Failed password for invalid user root from 218.92.0.102 port 48212 ssh2
+Aug 24 10:05:24 server sshd[1412]: Failed password for invalid user admin from 218.92.0.102 port 48214 ssh2
+Aug 24 10:05:26 server sshd[1415]: Failed password for invalid user test from 218.92.0.102 port 48216 ssh2
+Aug 24 10:05:28 server sshd[1418]: Failed password for invalid user oracle from 218.92.0.102 port 48218 ssh2
+Aug 24 10:05:30 server sshd[1420]: Failed password for invalid user postgres from 218.92.0.102 port 48220 ssh2
+Aug 24 10:05:32 server sshd[1422]: Failed password for invalid user ubuntu from 218.92.0.102 port 48222 ssh2
+Aug 24 10:05:34 server sshd[1425]: Failed password for invalid user user from 218.92.0.102 port 48224 ssh2
+Aug 24 10:05:36 server sshd[1428]: Failed password for invalid user ftpuser from 218.92.0.102 port 48226 ssh2
+Aug 24 10:10:00 server sshd[1500]: Connection closed by 194.26.29.11 port 33120 [preauth]
+Aug 24 10:11:12 server sshd[1512]: Failed password for root from 194.26.29.11 port 33128 ssh2
+Aug 24 10:11:15 server sshd[1515]: Failed password for root from 194.26.29.11 port 33130 ssh2
+Aug 24 10:15:00 server sshd[1600]: Accepted password for developer from 192.168.1.75 port 55100 ssh2
+Aug 24 10:16:30 server sshd[1620]: pam_unix(sshd:session): session closed for user developer
