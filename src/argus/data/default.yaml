@@ -1,0 +1,21 @@
+# Default Argus configuration. Copy and pass with --config to override.
+
+syslog_year: 2026
+decode_rounds: 3
+
+correlation:
+  window_seconds: 300
+
+ssh_brute_force:
+  threshold: 5
+  window_seconds: 300
+
+# IPs or CIDRs that must never appear in block-list suggestions.
+# Detection still reports incidents from these addresses.
+allowlist: []
+
+blocklist:
+  min_severity: high
+
+# Rule ids to skip, for example recon_path on a WordPress host.
+disabled_rules: []

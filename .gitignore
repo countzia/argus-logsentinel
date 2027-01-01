@@ -7,28 +7,24 @@ __pycache__/
 env/
 venv/
 .venv/
+*.egg-info/
+dist/
+build/
 
-# Testing & Artifacts
+# Testing and tooling
 .pytest_cache/
 .coverage
 htmlcov/
-test_reports/
+.mypy_cache/
+.ruff_cache/
 reports/
-*.log
-!sample_logs/
-!sample_logs/*.log
 
-# Environment & Config
+# Environment
 .env
 .env.local
 
-# IDE & OS
+# IDE and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Private Notes (DO NOT PUSH TO GIT)
-*_SECRET_NOTES.md
-private_notes/
-interview_notes/

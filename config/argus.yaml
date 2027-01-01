@@ -1,0 +1,18 @@
+# Copy of the packaged defaults. Pass with: argus analyze --config config/argus.yaml ...
+
+syslog_year: 2026
+decode_rounds: 3
+
+correlation:
+  window_seconds: 300
+
+ssh_brute_force:
+  threshold: 5
+  window_seconds: 300
+
+allowlist: []
+
+blocklist:
+  min_severity: high
+
+disabled_rules: []

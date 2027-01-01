@@ -1,0 +1,89 @@
+# Event rules for Nginx/Apache combined access logs.
+# Patterns run against decoded, separator-normalised fields. Scanner User-Agent
+# matches are independent of payload rules, so sqlmap SQLi is still SQLi.
+
+rules:
+  - id: sqli
+    title: SQL injection
+    log_type: web
+    severity: high
+    mitre: T1190
+    targets: [normalized_request, normalized_path, normalized_query]
+    patterns:
+      - "(?i)\\bunion\\b(?:\\s+all)?\\s+\\bselect\\b"
+      - "(?i)\\bselect\\b.{0,80}\\bfrom\\b.{0,40}\\bwhere\\b"
+      - "(?i)(?:'|%27)\\s*(?:or|and)\\s+(?:'|%27)?\\d+"
+      - "(?i)(?:'|\"|\\d)\\s*(?:or|and)\\s+\\d+\\s*=\\s*\\d+"
+      - "(?i);\\s*(?:drop|delete|insert|update|shutdown)\\b"
+      - "(?i)\\b(?:sleep|benchmark|pg_sleep)\\s*\\("
+      - "(?i)\\binformation_schema\\b"
+      - "(?i)\\bwaitfor\\s+delay\\b"
+      - "(?i)'\\s*(?:--|#)"
+
+  - id: xss
+    title: Cross-site scripting
+    log_type: web
+    severity: high
+    mitre: T1059.007
+    targets: [normalized_request, normalized_path, normalized_query]
+    patterns:
+      - "(?i)<\\s*script\\b"
+      - "(?i)javascript\\s*:"
+      - "(?i)\\bon(?:error|load|click|mouseover|focus)\\s*="
+      - "(?i)<\\s*(?:img|svg|iframe|body|embed)\\b[^>]{0,120}\\bon\\w+\\s*="
+
+  - id: path_traversal
+    title: Path traversal
+    log_type: web
+    severity: high
+    mitre: T1083
+    targets: [normalized_request, normalized_path, normalized_query]
+    patterns:
+      - "(?i)(?:\\.\\./){1,}"
+      - "(?i)/etc/passwd\\b"
+      - "(?i)/etc/shadow\\b"
+      - "(?i)windows/win\\.ini\\b"
+      - "(?i)boot\\.ini\\b"
+
+  - id: sensitive_path
+    title: Sensitive path probe
+    log_type: web
+    severity: medium
+    mitre: T1595
+    targets: [normalized_path, normalized_request]
+    patterns:
+      - "(?i)/\\.env(?:$|[/?\\s])"
+      - "(?i)/\\.git(?:/|\\s|$)"
+      - "(?i)/wp-config\\.php\\b"
+      - "(?i)/phpmyadmin(?:/|\\s|$)"
+      - "(?i)/actuator(?:/|\\s|$)"
+      - "(?i)/server-status(?:/|\\s|$)"
+      - "(?i)/config\\.json\\b"
+
+  - id: recon_path
+    title: Application reconnaissance path
+    log_type: web
+    severity: low
+    mitre: T1595
+    targets: [normalized_path]
+    patterns:
+      - "(?i)/wp-login\\.php\\b"
+      - "(?i)/wp-admin(?:/|\\s|$)"
+      - "(?i)/xmlrpc\\.php\\b"
+      - "(?i)/manager/html\\b"
+
+  - id: scanner_ua
+    title: Scanner user agent
+    log_type: web
+    severity: medium
+    mitre: T1595.002
+    targets: [normalized_user_agent, user_agent]
+    patterns:
+      - "(?i)\\bsqlmap\\b"
+      - "(?i)\\bnikto\\b"
+      - "(?i)\\bnmap\\b"
+      - "(?i)\\bmasscan\\b"
+      - "(?i)\\bdirbuster\\b"
+      - "(?i)\\bgobuster\\b"
+      - "(?i)\\bwpscan\\b"
+      - "(?i)\\bnessus\\b"

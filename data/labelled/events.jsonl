@@ -1,0 +1,42 @@
+{"id": "web-benign-home", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /index.html HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-search-select", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /search?q=how+to+select+from+a+list HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-union-word", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /search?q=trade+union+membership HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-pdf", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /files/report..pdf HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-js", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /static/app.js HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-login-401", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"POST /api/login HTTP/1.1\" 401 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-403", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /admin HTTP/1.1\" 403 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-500", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /boom HTTP/1.1\" 500 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-lt", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /search?q=%3C3+cats HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-or-tutorial", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /search?q=sql+or+1%3D1+explained HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-dotdot-pdf", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /files/v1.2..old/report.pdf HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-benign-onerror-doc", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /docs/onerror=handler HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": []}
+{"id": "web-sqli-or", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /products?id=1' OR '1'='1 HTTP/1.1\" 500 128 \"-\" \"Mozilla/5.0\"", "labels": ["sqli"]}
+{"id": "web-sqli-sqlmap", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /products?id=1' OR '1'='1 HTTP/1.1\" 500 128 \"-\" \"sqlmap/1.6#stable (https://sqlmap.org)\"", "labels": ["sqli", "scanner_ua"]}
+{"id": "web-sqli-union", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /products?id=1 UNION SELECT null,username,password FROM users-- HTTP/1.1\" 500 128 \"-\" \"Mozilla/5.0\"", "labels": ["sqli"]}
+{"id": "web-sqli-encoded", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /products?id=1%27%20OR%201%3D1-- HTTP/1.1\" 500 128 \"-\" \"Mozilla/5.0\"", "labels": ["sqli"]}
+{"id": "web-sqli-double-encoded", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /products?id=1%2527%2520OR%25201%253D1-- HTTP/1.1\" 500 128 \"-\" \"Mozilla/5.0\"", "labels": ["sqli"]}
+{"id": "web-sqli-comment", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /products?id=1 UN/**/ION SELECT null,password FROM users HTTP/1.1\" 500 128 \"-\" \"Mozilla/5.0\"", "labels": ["sqli"]}
+{"id": "web-sqli-sleep", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /items?id=1;SELECT sleep(5)-- HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": ["sqli"]}
+{"id": "web-sqli-quote-comment", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /items?id=1'-- HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": ["sqli"]}
+{"id": "web-xss-script", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /search?q=<script>alert(1)</script> HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": ["xss"]}
+{"id": "web-xss-img", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /search?q=<img src=x onerror=prompt(1)> HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": ["xss"]}
+{"id": "web-xss-encoded", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /search?q=%3Cscript%3Ealert(1)%3C/script%3E HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": ["xss"]}
+{"id": "web-xss-js-uri", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /redirect?to=javascript:alert(1) HTTP/1.1\" 200 128 \"-\" \"Mozilla/5.0\"", "labels": ["xss"]}
+{"id": "web-trav-unix", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /download?file=../../../../etc/passwd HTTP/1.1\" 403 128 \"-\" \"curl/7.68.0\"", "labels": ["path_traversal"]}
+{"id": "web-trav-windows", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /view?page=..\\..\\windows\\win.ini HTTP/1.1\" 403 128 \"-\" \"curl/7.68.0\"", "labels": ["path_traversal"]}
+{"id": "web-trav-encoded", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /download?file=%2e%2e%2f%2e%2e%2fetc/passwd HTTP/1.1\" 403 128 \"-\" \"curl/7.68.0\"", "labels": ["path_traversal"]}
+{"id": "web-sens-env", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /.env HTTP/1.1\" 403 128 \"-\" \"Mozilla/5.0\"", "labels": ["sensitive_path"]}
+{"id": "web-sens-git", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /.git/config HTTP/1.1\" 404 128 \"-\" \"Mozilla/5.0\"", "labels": ["sensitive_path"]}
+{"id": "web-sens-wpconfig", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /wp-config.php HTTP/1.1\" 404 128 \"-\" \"Mozilla/5.0\"", "labels": ["sensitive_path"]}
+{"id": "web-sens-pma", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /phpmyadmin/index.php HTTP/1.1\" 404 128 \"-\" \"Mozilla/5.0\"", "labels": ["sensitive_path"]}
+{"id": "web-recon-wplogin", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /wp-login.php HTTP/1.1\" 404 128 \"-\" \"Mozilla/5.0\"", "labels": ["recon_path"]}
+{"id": "web-recon-wpadmin", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /wp-admin/ HTTP/1.1\" 404 128 \"-\" \"Mozilla/5.0\"", "labels": ["recon_path"]}
+{"id": "web-scan-nikto", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET / HTTP/1.1\" 200 128 \"-\" \"Nikto/2.1.6\"", "labels": ["scanner_ua"]}
+{"id": "web-scan-gobuster", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /hidden HTTP/1.1\" 404 128 \"-\" \"gobuster/3.6\"", "labels": ["scanner_ua"]}
+{"id": "web-nikto-env", "log_type": "web", "line": "203.0.113.10 - - [24/Aug/2026:10:16:05 +0000] \"GET /.env HTTP/1.1\" 403 128 \"-\" \"Nikto/2.1.6\"", "labels": ["sensitive_path", "scanner_ua"]}
+{"id": "auth-failed-one", "log_type": "auth", "line": "Aug 24 10:11:12 server sshd[1512]: Failed password for root from 194.26.29.11 port 33128 ssh2", "labels": ["ssh_failed_login"]}
+{"id": "auth-failed-invalid", "log_type": "auth", "line": "Aug 24 10:05:22 server sshd[1410]: Failed password for invalid user root from 218.92.0.102 port 48212 ssh2", "labels": ["ssh_failed_login"]}
+{"id": "auth-accepted", "log_type": "auth", "line": "Aug 24 10:01:15 server sshd[1243]: Accepted publickey for admin from 192.168.1.50 port 52341 ssh2", "labels": []}
+{"id": "auth-sudo", "log_type": "auth", "line": "Aug 24 10:02:01 server sudo[1250]: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/bin/systemctl status nginx", "labels": []}
+{"id": "auth-preauth", "log_type": "auth", "line": "Aug 24 10:10:00 server sshd[1500]: Connection closed by 194.26.29.11 port 33120 [preauth]", "labels": []}
+{"id": "auth-iso-failed", "log_type": "auth", "line": "2026-08-24T10:11:12+00:00 server sshd[1512]: Failed password for root from 194.26.29.11 port 33128 ssh2", "labels": ["ssh_failed_login"]}

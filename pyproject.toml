@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "argus-logtriage"
+version = "0.1.0"
+description = "Log triage for web access logs and SSH auth logs, with measurable detection rules."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Argus contributors" }]
+dependencies = [
+    "PyYAML==6.0.5",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi==0.170.9",
+    "uvicorn==0.58.0",
+]
+dev = [
+    "fastapi==0.170.9",
+    "uvicorn==0.58.0",
+    "httpx==0.29.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+    "types-PyYAML==6.0.12.20261230",
+]
+
+[project.scripts]
+argus = "argus.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+argus = ["data/*.yaml", "data/rules/*.yaml", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
+"scripts/**" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["argus"]
+mypy_path = "src"

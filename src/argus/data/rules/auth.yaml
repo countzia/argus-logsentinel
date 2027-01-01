@@ -1,0 +1,35 @@
+# Event and correlation rules for OpenSSH / sudo authentication logs.
+# A single failed login is recorded as ssh_failed_login. Brute force is a
+# correlation rule: N failures from one IP inside a sliding time window.
+# sudo is parsed for context and is not treated as privilege escalation.
+
+rules:
+  - id: ssh_failed_login
+    title: Failed SSH login
+    log_type: auth
+    severity: low
+    mitre: T1110.001
+    incident: false
+    match:
+      action: failed_login
+    targets: []
+    patterns: []
+
+correlations:
+  - id: ssh_brute_force
+    title: SSH brute force
+    log_type: auth
+    severity: high
+    mitre: T1110.001
+    source_rule: ssh_failed_login
+    threshold: 5
+    window_seconds: 300
+
+  - id: ssh_success_after_bruteforce
+    title: Successful SSH login after brute force
+    log_type: auth
+    severity: critical
+    mitre: T1078
+    source_rule: ssh_failed_login
+    window_seconds: 300
+    follow_on_action: accepted_login

@@ -1,138 +1,148 @@
-# 🛡️ Argus LogSentinel AI
+# Argus
 
-[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-1.2.4-green.svg)](CHANGELOG.md)
-[![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](Dockerfile)
-[![MITRE ATT&CK](https://img.shields.io/badge/framework-MITRE%20ATT%26CK-red.svg)](https://attack.mitre.org/)
+Argus triages web access logs and SSH authentication logs for people who run their own servers. It parses Nginx/Apache combined logs and OpenSSH logs, matches YAML rules, groups related events from the same IP, and reports incidents in the terminal, JSON, or Markdown.
 
-> **An Enterprise-grade Automated Security Log Analysis & Threat Intelligence Triage Utility**  
-> Designed for SOC Analysts, Blue Teams, and Incident Responders to accelerate forensic triage, identify web exploits, detect credential attacks, and automate threat containment.
+The part that is easy to skip in a detector is measurement. Argus ships a small labelled sample and prints precision and recall per rule.
 
----
+Argus does **not** replace a WAF, tail logs in real time, or change firewall rules. Block-list output is a suggestion list.
 
-## 📑 Overview
+## What it detects
 
-**LogSentinel AI** automates the ingestion and threat detection of web server logs (Nginx, Apache) and system authentication logs (Linux OpenSSH, Syslog). It provides deterministic threat classification mapped to the **MITRE ATT&CK Framework**, generates automated host firewall containment scripts, and produces executive incident response reports.
+| Rule | Log | What it looks for |
+| --- | --- | --- |
+| `sqli` | web | SQL injection after URL decoding, including comment obfuscation |
+| `xss` | web | Script tags, `javascript:` URLs, and HTML event handlers |
+| `path_traversal` | web | `../` sequences and sensitive Unix/Windows files |
+| `sensitive_path` | web | Probes for `/.env`, `/.git`, `wp-config.php`, and similar paths |
+| `recon_path` | web | Common CMS and admin paths such as `/wp-login.php` |
+| `scanner_ua` | web | Scanner User-Agents such as sqlmap and Nikto |
+| `ssh_failed_login` | auth | One failed SSH login (event only, not an incident) |
+| `ssh_brute_force` | auth | N failed logins from one IP inside a sliding window |
+| `ssh_success_after_bruteforce` | auth | A successful login after that burst |
 
-### 🌟 Core Capabilities
+Scanner User-Agent matches do not hide payload matches. A sqlmap request with `' OR '1'='1` is SQL injection **and** a scanner.
 
-* **Dual Engine Architecture:** Operates both as an **Interactive Web Dashboard** (Streamlit) and a **Headless CLI Pipeline** (`cli.py`).
-* **Multi-Vector Threat Detection:**
-  * **Web Application Attacks:** SQL Injection (SQLi), Reflected XSS, Path Traversal / LFI, and Automated Recon Scanners (Nikto, sqlmap, Gobuster).
-  * **Authentication Attacks:** High-frequency SSH Brute Force with dynamic threshold escalation and privilege escalation auditing.
-* **MITRE ATT&CK Enterprise Mapping:** Automatically correlates Indicators of Compromise (IOCs) with standardized tactics (T1190, T1110, T1083, T1595).
-* **Automated Containment:** Generates ready-to-execute Linux host defense rules (`ufw` and `iptables` rules) targeting malicious IPs.
-* **Hybrid AI Triage:** Built-in offline expert heuristics engine with optional Google Gemini LLM provider for dynamic executive briefing generation.
-* **Containerized Deployment:** Includes multi-stage `Dockerfile` and `docker-compose.yml` for rapid homelab or cloud VM deployment.
+A single failed SSH login is not brute force. Ordinary `sudo` is not treated as privilege escalation. HTTP 401, 403, or 500 alone is not an attack.
 
----
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-    A[Log Feeds<br/>Web & Auth] --> B[LogSentinel Parser<br/>Regex & Heuristic Rules]
-    B --> C[MITRE ATT&CK &<br/>Severity Scoring]
-    C --> D[SOC Dashboard<br/>Streamlit UI]
-    C --> E[Headless CLI<br/>JSON / Markdown]
-    C --> F[Containment Playbook<br/>UFW / iptables Script]
-```
-
----
-
-## 🚀 Quick Start
-
-### Option A: Local Installation
+## Quick start
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/your-org/logsentinel-ai.git
-cd logsentinel-ai
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
 
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Launch Web Dashboard
-streamlit run app.py
+argus analyze sample_logs/web_access.log --blocklist
+argus analyze sample_logs/auth.log --format markdown --blocklist -o reports/auth.md
+argus evaluate data/labelled
 ```
 
-Access the operational dashboard at `http://localhost:8501`.
-
----
-
-### Option B: Docker Deployment
+Optional API:
 
 ```bash
-# Build and start via Docker Compose
-docker-compose up -d --build
+pip install -e ".[api]"
+argus serve
 ```
 
----
-
-## 💻 CLI Usage
-
-LogSentinel includes a standalone CLI utility (`cli.py`) for automated log parsing, CI/CD pipelines, or cron-based batch analysis.
+Docker:
 
 ```bash
-# Basic Analysis (Auto-detect format)
-python cli.py -f sample_logs/web_access.log
-
-# Filter by severity and export Markdown Report
-python cli.py -f sample_logs/auth_ssh.log -s HIGH -o reports/ssh_incident.md
-
-# Output structured JSON for SIEM ingestion
-python cli.py -f sample_logs/web_access.log --json
+docker build -t argus .
+docker run --rm -v "$PWD/sample_logs:/logs:ro" argus analyze /logs/web_access.log
 ```
 
-### CLI Arguments:
+The image runs as a non-root user.
 
-| Flag | Argument | Description | Default |
-| :--- | :--- | :--- | :--- |
-| `-f`, `--file` | `<filepath>` | **Required.** Path to target log file | None |
-| `-t`, `--type` | `auto`, `web`, `auth` | Specify log schema format | `auto` |
-| `-s`, `--min-severity` | `INFO`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` | Minimum severity threshold to output | `MEDIUM` |
-| `-o`, `--output` | `<filepath>` | Export incident report to destination path | None |
-| `--json` | Flag | Output structured JSON payload to stdout | False |
+## Example output
 
----
+```
+Argus 0.1.0
+Sources: sample_logs/web_access.log
+Events: 19  parsed: 19  unparsed: 0  findings: 12  incidents (>=low): 4
 
-## ⚙️ Configuration (`config.yaml`)
-
-LogSentinel uses an external configuration file for threshold tuning:
-
-```yaml
-detection_engine:
-  ssh_brute_force:
-    threshold_attempts: 3
-    time_window_seconds: 300
-    elevate_severity_to: "CRITICAL"
-
-  web_security:
-    flag_sql_errors: true
-    flag_scanner_user_agents: true
+Incidents
+  HIGH     203.0.113.45       scanner_ua,sqli                        3 events  T1190,T1595.002  2026-08-24 10:16:05
+           203.0.113.45: SQL injection, Scanner user agent (3 events)
+  MEDIUM   198.51.100.12      recon_path,scanner_ua,sensitive_path   4 events  T1595,T1595.002  2026-08-24 10:17:12
+           198.51.100.12: Application reconnaissance path, Scanner user agent, Sensitive path probe (4 events)
+  HIGH     45.33.32.156       path_traversal                         3 events  T1083  2026-08-24 10:18:22
+           45.33.32.156: Path traversal (3 events)
+  HIGH     185.220.101.5      xss                                    2 events  T1059.007  2026-08-24 10:19:01
+           185.220.101.5: Cross-site scripting (2 events)
 ```
 
----
+On `sample_logs/auth.log`, six failed logins from `218.92.0.102` in ten seconds become one high incident. Two failures from `194.26.29.11`, and failures from `203.0.113.90` spaced twenty minutes apart, do not.
 
-## 🧪 Automated Testing
+## Accuracy on the labelled sample
 
-Unit tests cover threat signature detection and log parsing accuracy:
+`argus evaluate data/labelled` on the committed sample:
+
+| Rule | Level | Support | TP | FP | FN | Precision | Recall | F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `path_traversal` | event | 3 | 3 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `recon_path` | event | 2 | 2 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `scanner_ua` | event | 4 | 4 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `sensitive_path` | event | 5 | 5 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `sqli` | event | 8 | 8 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `ssh_brute_force` | session | 2 | 2 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `ssh_failed_login` | event | 3 | 3 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `ssh_success_after_bruteforce` | session | 1 | 1 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| `xss` | event | 4 | 4 | 1 | 0 | 0.80 | 1.00 | 0.89 |
+
+The XSS false positive is `GET /docs/onerror=handler`. The event-handler pattern is intentionally broad and will also match documentation URLs that mention `onerror=`.
+
+This sample is small and synthetic. It is a regression set, not a production benchmark. Scores will move on real traffic.
+
+### Larger public logs
+
+[Loghub](https://github.com/logpai/loghub) publishes research collections, including OpenSSH. Those files are not redistributed here. If you use them, cite:
+
+> Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu. Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics. IEEE International Symposium on Software Reliability Engineering (ISSRE), 2023.
+
+Loghub's Apache set is an error log, not a combined access log. Label a subset in the same JSONL shape as `data/labelled/` before scoring.
+
+## CLI
+
+```
+argus analyze PATH [PATH ...] [--type auto|web|auth] [--config FILE] [--rules DIR]
+               [--min-severity LEVEL] [--format text|json|markdown]
+               [-o FILE] [--json FILE] [--markdown FILE]
+               [--blocklist] [--allow IP-OR-CIDR] [--fail-on LEVEL] [--year YEAR]
+argus evaluate [DATA_DIR]
+argus rules
+argus serve [--host HOST] [--port PORT]
+```
+
+Exit codes:
+
+| Code | Meaning |
+| ---: | --- |
+| 0 | Success |
+| 1 | `--fail-on` matched an incident |
+| 2 | Usage or input error |
+| 3 | Configuration or rules error |
+
+## Configuration
+
+Defaults live in the package and are mirrored in `config/argus.yaml`.
+
+- `ssh_brute_force.threshold` and `window_seconds` control brute-force correlation.
+- `allowlist` keeps addresses out of block-list suggestions. Detection still reports them.
+- `disabled_rules` turns rules off, which is useful for `recon_path` on a WordPress host.
+- Private and internal addresses never appear in block-list suggestions.
+
+## Development
 
 ```bash
-pytest tests/
+pip install -e ".[dev]"
+ruff check src tests scripts
+ruff format --check src tests scripts
+mypy src/argus
+pytest
+argus evaluate data/labelled
 ```
 
----
+See [docs/architecture.md](docs/architecture.md) for the pipeline and limits.
 
-## 📖 Documentation & System Design
+## License
 
-For deep architectural decisions, threat modeling, and incident response playbooks, refer to:
-* [System Design & Architecture Document](docs/SYSTEM_DESIGN.md)
-* [Version Changelog](CHANGELOG.md)
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
