@@ -9,7 +9,7 @@ description = "Log triage for web access logs and SSH auth logs, with measurable
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-authors = [{ name = "Argus contributors" }]
+authors = [{ name = "countzia", email = "countzia@gmail.com" }]
 dependencies = [
     "PyYAML==6.0.5",
 ]
